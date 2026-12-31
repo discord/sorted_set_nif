@@ -156,7 +156,10 @@ impl SortedSet {
     }
 
     pub fn slice(&self, mut index: usize, mut amount: usize) -> Vec<SupportedTerm> {
-        let mut result: Vec<SupportedTerm> = Vec::with_capacity(amount);
+        // The requested amount can be larger than the number of items that are available, so it can't
+        // be used as the capacity directly.
+        let available = self.size.saturating_sub(index);
+        let mut result: Vec<SupportedTerm> = Vec::with_capacity(min(amount, available));
         let num_buckets = self.buckets.len();
         let mut bucket_idx = 0;
         let mut seeking = true;
