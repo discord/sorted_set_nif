@@ -93,6 +93,18 @@ defmodule Discord.SortedSet.Slice.Test do
       assert SortedSet.slice(populated_set(), 3, 10) == [8, 10, 12, 14, 16, 18]
     end
 
+    test "over-exhausted by an amount that is too large to allocate" do
+      # The maximum value of a 64-bit usize
+      amount = 0xFFFF_FFFF_FFFF_FFFF
+      set = populated_set()
+
+      assert SortedSet.slice(set, 3, amount) == [8, 10, 12, 14, 16, 18]
+      assert SortedSet.slice(set, 100, amount) == []
+
+      # The set is still usable
+      assert SortedSet.size(set) == 9
+    end
+
     test "exactly-exhausted from terminal" do
       assert SortedSet.slice(populated_set(), 7, 2) == [16, 18]
     end
